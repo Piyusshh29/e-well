@@ -69,8 +69,9 @@ api.interceptors.response.use(
         clearCampusOverview();
         clearCurrentUser();
       });
-      if (window.location.pathname !== "/login") {
-        window.location.assign("/login");
+      const loginPath = window.location.pathname.startsWith("/teacher") ? "/teacher/login" : "/login";
+      if (window.location.pathname !== loginPath) {
+        window.location.assign(loginPath);
       }
     }
     return Promise.reject(error);

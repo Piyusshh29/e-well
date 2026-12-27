@@ -9,7 +9,7 @@ const highlights = [
   { icon: <FavoriteBorder />, text: "A trusted buddy and campus help when needed" },
 ];
 
-export default function AuthScreen({ title, subtitle, children }) {
+export default function AuthScreen({ title, subtitle, eyebrow = "Student wellness", children }) {
   return (
     <Box
       sx={{
@@ -63,7 +63,7 @@ export default function AuthScreen({ title, subtitle, children }) {
             <BrandMark compact />
           </Box>
           <Typography variant="overline" color="primary" fontWeight={800} letterSpacing={1.2}>
-            Student wellness
+            {eyebrow}
           </Typography>
           <Typography variant="h4" gutterBottom>
             {title}

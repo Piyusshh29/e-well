@@ -2,7 +2,7 @@ import { BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 import { Home, Mood, LocalDrink, SelfImprovement, WarningAmber } from "@mui/icons-material";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const items = [
+const studentItems = [
   { label: "Home", path: "/dashboard", icon: <Home /> },
   { label: "Mood", path: "/mood", icon: <Mood /> },
   { label: "Water", path: "/water", icon: <LocalDrink /> },
@@ -10,7 +10,7 @@ const items = [
   { label: "Help", path: "/emergency", icon: <WarningAmber /> },
 ];
 
-export default function BottomNav() {
+export default function BottomNav({ items = studentItems }) {
   const location = useLocation();
   const navigate = useNavigate();
   const current = items.some((item) => item.path === location.pathname)

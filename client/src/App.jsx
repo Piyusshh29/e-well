@@ -2,7 +2,9 @@ import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
+import TeacherLayout from "./layouts/TeacherLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import TeacherRoute from "./components/TeacherRoute";
 import GuestRoute from "./components/GuestRoute";
 import PageLoader from "./components/PageLoader";
 
@@ -25,6 +27,9 @@ const Emergency = lazy(() => import("./pages/Emergency"));
 const Futureverse = lazy(() => import("./pages/Futureverse"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const TeacherLogin = lazy(() => import("./pages/TeacherLogin"));
+const TeacherRegister = lazy(() => import("./pages/TeacherRegister"));
+const TeacherDashboard = lazy(() => import("./pages/TeacherDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function App() {
@@ -34,6 +39,14 @@ function App() {
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/teacher/login" element={<TeacherLogin />} />
+          <Route path="/teacher/register" element={<TeacherRegister />} />
+        </Route>
+
+        <Route element={<TeacherRoute />}>
+          <Route element={<TeacherLayout />}>
+            <Route path="/teacher" element={<TeacherDashboard />} />
+          </Route>
         </Route>
 
         <Route element={<ProtectedRoute />}>

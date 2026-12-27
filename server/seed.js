@@ -90,7 +90,30 @@ const seed = async () => {
       [userId]
     );
 
+    const staffPassword = await bcrypt.hash("ewellteacher", 10);
+    const collegePassword = await bcrypt.hash("ewellcollege", 10);
+    await db.query(
+      `
+      INSERT INTO users (full_name, email, password, role)
+      VALUES ('Demo Teacher', 'teacher@ewell.test', $1, 'teacher')
+      ON CONFLICT (email)
+      DO UPDATE SET full_name = EXCLUDED.full_name, password = EXCLUDED.password, role = 'teacher'
+      `,
+      [staffPassword]
+    );
+    await db.query(
+      `
+      INSERT INTO users (full_name, email, password, role)
+      VALUES ('College Office', 'college@ewell.test', $1, 'teacher')
+      ON CONFLICT (email)
+      DO UPDATE SET full_name = EXCLUDED.full_name, password = EXCLUDED.password, role = 'teacher'
+      `,
+      [collegePassword]
+    );
+
     console.log(`Demo account ready: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+    console.log("Teacher account ready: teacher@ewell.test / ewellteacher");
+    console.log("College account ready: college@ewell.test / ewellcollege");
   } catch (error) {
     console.error("Seed failed:", error.message);
     process.exitCode = 1;

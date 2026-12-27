@@ -16,6 +16,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useThemeContext } from "../theme/ThemeContext";
 import { clearCampusOverview, clearCurrentUser } from "../campusCache";
+import { isTeacher } from "../authUser";
 
 import {
   Search,
@@ -25,6 +26,7 @@ import {
 
 const pageTitles = {
   "/dashboard": "Home",
+  "/teacher": "Campus stress",
   "/futureverse": "Futureverse",
   "/mood": "Mood",
   "/stress": "Stress",
@@ -45,6 +47,7 @@ const pageTitles = {
 
 const pageHints = {
   "/dashboard": "Your daily wellness space",
+  "/teacher": "Campus stress counts. Names stay private.",
   "/futureverse": "A simple look at the next days",
   "/mood": "A quick check-in can change the day",
   "/stress": "Name the pressure, then take one next step",
@@ -80,6 +83,7 @@ function Navbar({ startAction }) {
   const [mobileSearchAnchor, setMobileSearchAnchor] = useState(null);
 
   const searchResults = Object.entries(pageTitles)
+    .filter(([path]) => (isTeacher() ? path === "/teacher" : path !== "/teacher"))
     .filter(([, label]) => label.toLowerCase().includes(search.trim().toLowerCase()))
     .slice(0, 6);
 
@@ -97,7 +101,7 @@ function Navbar({ startAction }) {
     clearCampusOverview();
     clearCurrentUser();
     handleClose();
-    navigate("/login");
+    navigate(isTeacher() ? "/teacher/login" : "/login");
   };
 
   const handleProfile = () => {
@@ -257,7 +261,7 @@ function Navbar({ startAction }) {
             open={Boolean(anchorEl)}
             onClose={handleClose}
           >
-            <MenuItem onClick={handleProfile}>Profile</MenuItem>
+            {!isTeacher() && <MenuItem onClick={handleProfile}>Profile</MenuItem>}
             <MenuItem onClick={handleLogout}>Logout</MenuItem>
           </Menu>
         </Box>
