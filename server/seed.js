@@ -149,6 +149,21 @@ const seed = async () => {
         [sampleId, department, index < 4]
       );
       await db.query("DELETE FROM stress_entries WHERE user_id = $1", [sampleId]);
+      const timedLogs = department === "CSE"
+        ? [[9, Math.max(4, level - 2), ["Work"]], [18, level, triggers], [22, Math.max(5, level - 1), ["Lack of Sleep"]]]
+        : department === "ISE"
+          ? [[14, Math.max(4, level - 2), ["Work"]], [19, Math.max(5, level - 1), triggers], [23, level, ["Lack of Sleep"]]]
+          : [[10, Math.max(3, level - 2), ["Health"]], [15, level, triggers], [18, Math.max(4, level - 1), ["Work"]]];
+      for (let day = 6; day >= 1; day -= 1) {
+        for (const [hour, logLevel, logTriggers] of timedLogs) {
+          const dayLevel = Math.min(10, Math.max(1, logLevel + (day === 1 ? 1 : 0) - (day > 4 ? 1 : 0)));
+          await db.query(
+            `INSERT INTO stress_entries (user_id, level, triggers, created_at)
+             VALUES ($1, $2, $3, CURRENT_DATE - ($4 || ' days')::interval + ($5 || ' hours')::interval)`,
+            [sampleId, dayLevel, logTriggers, day, hour]
+          );
+        }
+      }
       await db.query(
         `INSERT INTO stress_entries (user_id, level, triggers, created_at)
          VALUES ($1, $2, $3, CURRENT_TIMESTAMP)`,

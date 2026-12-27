@@ -2,6 +2,16 @@ const db = require("../config/db");
 
 const HIGH_STRESS = 7;
 const MIN_GROUP = 3;
+const TIME_SLOTS = ["Morning", "Afternoon", "Evening", "Night"];
+
+const slotSql = `
+  CASE
+    WHEN EXTRACT(HOUR FROM s.created_at) BETWEEN 5 AND 11 THEN 'Morning'
+    WHEN EXTRACT(HOUR FROM s.created_at) BETWEEN 12 AND 16 THEN 'Afternoon'
+    WHEN EXTRACT(HOUR FROM s.created_at) BETWEEN 17 AND 20 THEN 'Evening'
+    ELSE 'Night'
+  END
+`;
 
 const workloadNote = (highCount, loggedCount, topTrigger) => {
   if (!loggedCount) {
@@ -21,7 +31,7 @@ const workloadNote = (highCount, loggedCount, topTrigger) => {
 };
 
 const loadCampusOverview = async () => {
-  const [studentsRes, latestRes, examRes] = await Promise.all([
+  const [studentsRes, latestRes, examRes, hotspotRes, dateRes, datedHotspotRes] = await Promise.all([
     db.query(`SELECT COUNT(*)::int AS count FROM users WHERE role = 'student'`),
     db.query(
       `SELECT DISTINCT ON (s.user_id)
@@ -39,6 +49,48 @@ const loadCampusOverview = async () => {
        FROM user_profiles p
        JOIN users u ON u.id = p.user_id
        WHERE u.role = 'student' AND COALESCE(p.exam_week, FALSE) = TRUE`
+    ),
+    db.query(
+      `SELECT
+          COALESCE(NULLIF(p.department, ''), 'Unset') AS department,
+          ${slotSql} AS slot,
+          COUNT(DISTINCT s.user_id)::int AS students,
+          COUNT(*)::int AS logs,
+          ROUND(AVG(s.level)::numeric, 1) AS average,
+          COUNT(*) FILTER (WHERE s.level >= ${HIGH_STRESS})::int AS high
+       FROM stress_entries s
+       JOIN users u ON u.id = s.user_id AND u.role = 'student'
+       LEFT JOIN user_profiles p ON p.user_id = s.user_id
+       WHERE s.created_at >= CURRENT_DATE - INTERVAL '6 days'
+       GROUP BY 1, 2`
+    ),
+    db.query(
+      `SELECT
+          TO_CHAR(DATE(s.created_at), 'YYYY-MM-DD') AS day,
+          COALESCE(NULLIF(p.department, ''), 'Unset') AS department,
+          COUNT(DISTINCT s.user_id)::int AS students,
+          ROUND(AVG(s.level)::numeric, 1) AS average,
+          COUNT(*) FILTER (WHERE s.level >= ${HIGH_STRESS})::int AS high
+       FROM stress_entries s
+       JOIN users u ON u.id = s.user_id AND u.role = 'student'
+       LEFT JOIN user_profiles p ON p.user_id = s.user_id
+       WHERE s.created_at >= CURRENT_DATE - INTERVAL '6 days'
+       GROUP BY 1, 2
+       ORDER BY 1, 2`
+    ),
+    db.query(
+      `SELECT
+          TO_CHAR(DATE(s.created_at), 'YYYY-MM-DD') AS day,
+          COALESCE(NULLIF(p.department, ''), 'Unset') AS department,
+          ${slotSql} AS slot,
+          COUNT(DISTINCT s.user_id)::int AS students,
+          ROUND(AVG(s.level)::numeric, 1) AS average,
+          COUNT(*) FILTER (WHERE s.level >= ${HIGH_STRESS})::int AS high
+       FROM stress_entries s
+       JOIN users u ON u.id = s.user_id AND u.role = 'student'
+       LEFT JOIN user_profiles p ON p.user_id = s.user_id
+       WHERE s.created_at >= CURRENT_DATE - INTERVAL '6 days'
+       GROUP BY 1, 2, 3`
     ),
   ]);
 
@@ -83,6 +135,54 @@ const loadCampusOverview = async () => {
   const examWeekCount = examRes.rows[0].count;
   const topTrigger = triggers[0]?.name || null;
 
+  const hotspotCells = hotspotRes.rows
+    .filter((row) => row.students >= MIN_GROUP)
+    .map((row) => ({
+      department: row.department,
+      slot: row.slot,
+      students: row.students,
+      logs: row.logs,
+      average: Number(row.average),
+      high: row.high,
+    }));
+
+  const dateCells = dateRes.rows
+    .filter((row) => row.students >= MIN_GROUP)
+    .map((row) => ({
+      day: row.day,
+      department: row.department,
+      students: row.students,
+      average: Number(row.average),
+      high: row.high,
+    }));
+
+  const datedCells = datedHotspotRes.rows
+    .filter((row) => row.students >= MIN_GROUP)
+    .map((row) => ({
+      day: row.day,
+      department: row.department,
+      slot: row.slot,
+      students: row.students,
+      average: Number(row.average),
+      high: row.high,
+    }));
+
+  const hotspotDepartments = [...new Set(hotspotCells.map((cell) => cell.department))].sort();
+  const dateDays = [...new Set(dateCells.map((cell) => cell.day))].sort();
+  const dateDepartments = [...new Set(dateCells.map((cell) => cell.department))].sort();
+  const hottest = [...hotspotCells].sort(
+    (a, b) => b.average - a.average || b.high - a.high || b.students - a.students
+  )[0] || null;
+  const datedHottest = [...datedCells].sort(
+    (a, b) => b.average - a.average || b.high - a.high || b.students - a.students
+  )[0] || null;
+
+  const hotspotNote = datedHottest
+    ? `${datedHottest.department} on ${datedHottest.day} ${datedHottest.slot.toLowerCase()} is the hotspot. Keep that time lighter.`
+    : hottest
+      ? `${hottest.department} ${hottest.slot.toLowerCase()} is the hotspot. Keep that time lighter.`
+      : "Not enough logs yet to mark a hotspot.";
+
   return {
     students: studentsRes.rows[0].count,
     logged: loggedCount,
@@ -92,6 +192,17 @@ const loadCampusOverview = async () => {
     departments: departmentRows,
     triggers,
     note: workloadNote(highCount, loggedCount, topTrigger),
+    hotspot: {
+      slots: TIME_SLOTS,
+      departments: hotspotDepartments,
+      cells: hotspotCells,
+      hottest,
+      days: dateDays,
+      dateDepartments,
+      dates: dateCells,
+      datedHottest,
+      note: hotspotNote,
+    },
     private: true,
   };
 };

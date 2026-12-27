@@ -97,6 +97,141 @@ export default function TeacherDashboard() {
             </SoftCard>
           </Grid>
 
+          <Grid item xs={12}>
+            <SoftCard sx={{ p: 2.5 }}>
+              <Typography variant="h6">Hotspots</Typography>
+              <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+                {overview.hotspot?.note || "Not enough logs yet to mark a hotspot."}
+              </Typography>
+              {!overview.hotspot?.departments?.length ? (
+                <Typography color="text.secondary">Need more logs in a branch and time slot.</Typography>
+              ) : (
+                <Box sx={{ overflowX: "auto" }}>
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: `120px repeat(${overview.hotspot.slots.length}, minmax(88px, 1fr))`,
+                      gap: 1,
+                      minWidth: 520,
+                    }}
+                  >
+                    <Box />
+                    {overview.hotspot.slots.map((slot) => (
+                      <Typography key={slot} variant="body2" fontWeight={700} textAlign="center">
+                        {slot}
+                      </Typography>
+                    ))}
+                    {overview.hotspot.departments.map((department) => (
+                      <Box key={department} sx={{ display: "contents" }}>
+                        <Typography variant="body2" fontWeight={700} sx={{ alignSelf: "center" }}>
+                          {department}
+                        </Typography>
+                        {overview.hotspot.slots.map((slot) => {
+                          const cell = overview.hotspot.cells.find(
+                            (item) => item.department === department && item.slot === slot
+                          );
+                          const hot = cell && overview.hotspot.hottest
+                            && cell.department === overview.hotspot.hottest.department
+                            && cell.slot === overview.hotspot.hottest.slot;
+                          return (
+                            <Box
+                              key={`${department}-${slot}`}
+                              sx={{
+                                p: 1,
+                                borderRadius: 2,
+                                textAlign: "center",
+                                border: "1px solid",
+                                borderColor: hot ? "primary.main" : "divider",
+                                bgcolor: !cell
+                                  ? "transparent"
+                                  : cell.average >= 7
+                                    ? "rgba(217, 119, 6, 0.18)"
+                                    : "rgba(15, 118, 110, 0.12)",
+                              }}
+                            >
+                              <Typography variant="body2" fontWeight={800}>
+                                {cell ? cell.average : "—"}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {cell ? `${cell.students} students` : "Hidden"}
+                              </Typography>
+                            </Box>
+                          );
+                        })}
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              )}
+            </SoftCard>
+          </Grid>
+
+          <Grid item xs={12}>
+            <SoftCard sx={{ p: 2.5 }}>
+              <Typography variant="h6">Dates</Typography>
+              <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+                Average stress by day and branch.
+              </Typography>
+              {!overview.hotspot?.days?.length ? (
+                <Typography color="text.secondary">Need more logs to show a date.</Typography>
+              ) : (
+                <Box sx={{ overflowX: "auto" }}>
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: `120px repeat(${overview.hotspot.dateDepartments.length}, minmax(88px, 1fr))`,
+                      gap: 1,
+                      minWidth: 420,
+                    }}
+                  >
+                    <Box />
+                    {overview.hotspot.dateDepartments.map((department) => (
+                      <Typography key={department} variant="body2" fontWeight={700} textAlign="center">
+                        {department}
+                      </Typography>
+                    ))}
+                    {overview.hotspot.days.map((day) => (
+                      <Box key={day} sx={{ display: "contents" }}>
+                        <Typography variant="body2" fontWeight={700} sx={{ alignSelf: "center" }}>
+                          {day}
+                        </Typography>
+                        {overview.hotspot.dateDepartments.map((department) => {
+                          const cell = overview.hotspot.dates.find(
+                            (item) => item.day === day && item.department === department
+                          );
+                          return (
+                            <Box
+                              key={`${day}-${department}`}
+                              sx={{
+                                p: 1,
+                                borderRadius: 2,
+                                textAlign: "center",
+                                border: "1px solid",
+                                borderColor: "divider",
+                                bgcolor: !cell
+                                  ? "transparent"
+                                  : cell.average >= 7
+                                    ? "rgba(217, 119, 6, 0.18)"
+                                    : "rgba(15, 118, 110, 0.12)",
+                              }}
+                            >
+                              <Typography variant="body2" fontWeight={800}>
+                                {cell ? cell.average : "—"}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {cell ? `${cell.students} students` : "Hidden"}
+                              </Typography>
+                            </Box>
+                          );
+                        })}
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              )}
+            </SoftCard>
+          </Grid>
+
           <Grid item xs={12} md={6}>
             <SoftCard sx={{ p: 2.5, height: "100%" }}>
               <Typography variant="h6" sx={{ mb: 1.5 }}>Main triggers</Typography>
