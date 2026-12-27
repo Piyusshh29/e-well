@@ -15,6 +15,7 @@ import SoftCard from "../components/SoftCard";
 
 export default function TeacherDashboard() {
   const [overview, setOverview] = useState(null);
+  const [advice, setAdvice] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -27,6 +28,12 @@ export default function TeacherDashboard() {
         setError(err.response?.data?.message || "Unable to load campus stress.");
       })
       .finally(() => setLoading(false));
+
+    api.get("/teacher/advice")
+      .then((response) => {
+        if (response.data.success) setAdvice(response.data.advice);
+      })
+      .catch(() => {});
   }, []);
 
   if (loading) return <PageLoader />;
@@ -58,6 +65,23 @@ export default function TeacherDashboard() {
               value={overview.averageStress == null ? "—" : overview.averageStress}
               hint="This week"
             />
+          </Grid>
+
+          <Grid item xs={12}>
+            <SoftCard sx={{ p: 2.5 }}>
+              <Typography variant="h6">Next steps</Typography>
+              {!advice?.steps?.length ? (
+                <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                  Preparing suggestions from campus counts.
+                </Typography>
+              ) : (
+                advice.steps.map((step) => (
+                  <Typography key={step} color="text.secondary" sx={{ mt: 0.8 }}>
+                    {step}
+                  </Typography>
+                ))
+              )}
+            </SoftCard>
           </Grid>
 
           <Grid item xs={12}>

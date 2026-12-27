@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { buildTeacherAdvice } = require("../services/teacherAdvice");
 
 const HIGH_STRESS = 7;
 const MIN_GROUP = 3;
@@ -220,4 +221,18 @@ const getCampusStress = async (req, res) => {
   }
 };
 
-module.exports = { getCampusStress, loadCampusOverview };
+const getTeacherAdvice = async (req, res) => {
+  try {
+    const overview = await loadCampusOverview();
+    const advice = await buildTeacherAdvice(overview);
+    res.json({ success: true, advice });
+  } catch (error) {
+    console.error("Teacher advice error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Unable to suggest next steps.",
+    });
+  }
+};
+
+module.exports = { getCampusStress, getTeacherAdvice };
