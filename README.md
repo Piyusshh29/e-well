@@ -22,6 +22,8 @@ Open `http://localhost:5173`.
 
 Demo account after seeding: `demo@ewell.test` / `ewelldemo`.
 
+Teacher login: `teacher@ewell.test` / `ewellteacher`. College login: `college@ewell.test` / `ewellcollege`. New staff can register from the teacher login page. Staff see campus stress counts only. Student names stay private.
+
 ## Scaled run
 
 The API is prepared for more students on one server:
@@ -43,4 +45,4 @@ Then open `http://localhost:8080`. Set `JWT_SECRET` and `GEMINI_API_KEY` in the 
 
 ## Demo path
 
-Login, open Home, show the exam-week warning, log stress, open Breathe, mark a medicine reminder, open Reports, then AI companion, then Emergency help.
+Login, open Home, show the exam-week warning, log stress, open Breathe, mark a medicine reminder, open Reports, then AI companion, then Emergency help. For staff, open Teacher login and show the campus stress counts.

@@ -25,7 +25,7 @@ function Login() {
       if (res.data.user) {
         localStorage.setItem("user", JSON.stringify(res.data.user));
       }
-      navigate("/dashboard");
+      navigate(res.data.user?.role === "teacher" ? "/teacher" : "/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Unable to log in");
     } finally {
@@ -60,8 +60,11 @@ function Login() {
         <Button type="submit" variant="contained" fullWidth size="large" disabled={loading} sx={{ mb: 2, py: 1.2 }}>
           {loading ? "Signing in..." : "Continue to E-WELL"}
         </Button>
-        <Typography color="text.secondary">
+        <Typography color="text.secondary" sx={{ mb: 1 }}>
           New here? <Link to="/register" style={{ color: "#0F766E", fontWeight: 800 }}>Create an account</Link>
+        </Typography>
+        <Typography color="text.secondary">
+          Teacher or college? <Link to="/teacher/login" style={{ color: "#0F766E", fontWeight: 800 }}>Staff login</Link>
         </Typography>
       </Box>
     </AuthScreen>

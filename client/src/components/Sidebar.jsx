@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { getCurrentUser, clearCampusOverview, clearCurrentUser } from "../campusCache";
+import { isTeacher } from "../authUser";
 import BrandMark from "./BrandMark";
 
 import {
@@ -70,7 +71,7 @@ const menuGroups = [
   },
 ];
 
-function Sidebar({ onNavigate }) {
+function Sidebar({ onNavigate, groups = menuGroups }) {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => {
     try {
@@ -101,7 +102,7 @@ function Sidebar({ onNavigate }) {
     localStorage.removeItem("user");
     clearCampusOverview();
     clearCurrentUser();
-    navigate("/login");
+    navigate(isTeacher() ? "/teacher/login" : "/login");
   };
 
   return (
@@ -121,7 +122,7 @@ function Sidebar({ onNavigate }) {
       </Box>
 
       <List sx={{ px: 1.5, flexGrow: 1, overflowY: "auto" }}>
-        {menuGroups.map((group) => (
+        {groups.map((group) => (
           <Box key={group.label} sx={{ mb: 1.5 }}>
             <Typography sx={{ px: 1.5, mb: 0.6, color: "#7EAAA0", fontSize: 11, letterSpacing: 1.3, textTransform: "uppercase", fontWeight: 800 }}>
               {group.label}
