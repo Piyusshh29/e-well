@@ -1,0 +1,17 @@
+export const navItems = [
+  { text: "Dashboard", path: "/dashboard" },
+  { text: "Futureverse", path: "/futureverse" },
+  { text: "Mood Tracker", path: "/mood" },
+  { text: "Stress Monitor", path: "/stress" },
+  { text: "Wellness RPG", path: "/rpg" },
+  { text: "Meditation", path: "/meditation" },
+  { text: "Burnout Survey", path: "/survey" },
+  { text: "Community", path: "/community" },
+  { text: "Reports", path: "/reports" },
+  { text: "Reminders", path: "/reminders" },
+  { text: "Water Tracker", path: "/water" },
+  { text: "Sleep Tracker", path: "/sleep" },
+  { text: "Appointments", path: "/appointments" },
+  { text: "AI Health", path: "/ai-chat" },
+  { text: "Profile", path: "/profile" },
+];

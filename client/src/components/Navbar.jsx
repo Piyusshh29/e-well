@@ -25,6 +25,7 @@ import {
 
 const pageTitles = {
   "/dashboard": "Home",
+  "/futureverse": "Futureverse",
   "/mood": "Mood",
   "/stress": "Stress",
   "/rpg": "Wellness RPG",
@@ -44,6 +45,7 @@ const pageTitles = {
 
 const pageHints = {
   "/dashboard": "Your daily wellness space",
+  "/futureverse": "A simple look at the next days",
   "/mood": "A quick check-in can change the day",
   "/stress": "Name the pressure, then take one next step",
   "/rpg": "Turn healthy habits into small wins",

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Grid, Alert, Button, Collapse } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { Grid, Alert, Button, Collapse, Box, Typography } from "@mui/material";
 import { Bedtime, LocalDrink, Mood, Psychology, ExpandMore, ExpandLess } from "@mui/icons-material";
 import api from "../api";
 import { getCampusOverview, clearCampusOverview } from "../campusCache";
@@ -18,6 +19,30 @@ import RecoveryPlanCard from "../components/RecoveryPlanCard";
 import LateNightCard from "../components/LateNightCard";
 import BuddyCard from "../components/BuddyCard";
 import WelcomeHero from "../components/WelcomeHero";
+
+function FutureverseEntry() {
+  const navigate = useNavigate();
+
+  return (
+    <Box
+      sx={{
+        p: { xs: 2, md: 2.5 },
+        borderRadius: 4,
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
+      }}
+    >
+      <Typography variant="h6">Futureverse</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ my: 0.5 }}>
+        See the next days if sleep or study changes.
+      </Typography>
+      <Button variant="contained" onClick={() => navigate("/futureverse")}>
+        Open
+      </Button>
+    </Box>
+  );
+}
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
@@ -113,6 +138,10 @@ export default function Dashboard() {
 
       <Grid item xs={12}>
         <WelcomeHero name={userName} examRisk={examRisk} stats={stats} />
+      </Grid>
+
+      <Grid item xs={12}>
+        <FutureverseEntry />
       </Grid>
 
       <Grid item xs={12} sm={6} md={3}>

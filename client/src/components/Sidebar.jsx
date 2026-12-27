@@ -5,6 +5,7 @@ import BrandMark from "./BrandMark";
 
 import {
   Dashboard,
+  AutoAwesome,
   Mood,
   LocalDrink,
   Bedtime,
@@ -39,6 +40,7 @@ const menuGroups = [
     label: "Today",
     items: [
       { text: "Home", icon: <Dashboard />, path: "/dashboard" },
+      { text: "Futureverse", icon: <AutoAwesome />, path: "/futureverse" },
       { text: "Mood", icon: <Mood />, path: "/mood" },
       { text: "Stress", icon: <Psychology />, path: "/stress" },
       { text: "Breathe", icon: <SelfImprovement />, path: "/meditation" },

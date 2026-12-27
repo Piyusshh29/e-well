@@ -72,6 +72,7 @@ function MainLayout() {
           display: "flex",
           flexDirection: "column",
           minHeight: "100vh",
+          minWidth: 0,
         }}
       >
         <Navbar
@@ -88,7 +89,7 @@ function MainLayout() {
           }
         />
 
-        <Box sx={{ p: { xs: 2, md: 3.5 }, pb: { xs: 12, md: 3.5 }, flexGrow: 1, maxWidth: 1280, width: "100%" }}>
+        <Box sx={{ p: { xs: 2, md: 3.5 }, pb: { xs: 12, md: 3.5 }, flexGrow: 1, maxWidth: 1280, width: "100%", minWidth: 0 }}>
           <Outlet />
         </Box>
       </Box>

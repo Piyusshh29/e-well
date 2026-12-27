@@ -22,6 +22,7 @@ const Community = lazy(() => import("./pages/Community"));
 const Reports = lazy(() => import("./pages/Reports"));
 const Reminders = lazy(() => import("./pages/Reminders"));
 const Emergency = lazy(() => import("./pages/Emergency"));
+const Futureverse = lazy(() => import("./pages/Futureverse"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -39,6 +40,7 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/futureverse" element={<Futureverse />} />
             <Route path="/mood" element={<MoodTracker />} />
             <Route path="/water" element={<WaterTracker />} />
             <Route path="/sleep" element={<SleepTracker />} />
