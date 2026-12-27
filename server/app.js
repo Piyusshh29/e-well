@@ -21,6 +21,7 @@ const meditationRoutes = require("./routes/meditationRoutes");
 const burnoutRoutes = require("./routes/burnoutRoutes");
 const campusRoutes = require("./routes/campusRoutes");
 const futureverseRoutes = require("./routes/futureverseRoutes");
+const teacherRoutes = require("./routes/teacherRoutes");
 
 const app = express();
 
@@ -73,6 +74,7 @@ app.use("/api/meditation", meditationRoutes);
 app.use("/api/burnout", burnoutRoutes);
 app.use("/api/campus", campusRoutes);
 app.use("/api/futureverse", futureverseRoutes);
+app.use("/api/teacher", teacherRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({

@@ -111,6 +111,51 @@ const seed = async () => {
       [collegePassword]
     );
 
+    const sampleStudents = [
+      ["Asha", "CSE", 8, ["Work", "Lack of Sleep"]],
+      ["Ravi", "CSE", 7, ["Work"]],
+      ["Meera", "CSE", 4, ["Family"]],
+      ["Kabir", "CSE", 6, ["Work"]],
+      ["Nila", "ISE", 8, ["Work", "Health"]],
+      ["Omar", "ISE", 5, ["Lack of Sleep"]],
+      ["Tara", "ISE", 7, ["Work"]],
+      ["Dev", "ECE", 3, ["Health"]],
+      ["Isha", "ECE", 6, ["Work"]],
+      ["Joel", "ECE", 8, ["Lack of Sleep"]],
+    ];
+    const samplePassword = await bcrypt.hash("samplestudent", 10);
+
+    for (let index = 0; index < sampleStudents.length; index += 1) {
+      const [name, department, level, triggers] = sampleStudents[index];
+      const email = `sample${index + 1}@ewell.test`;
+      const sampleResult = await db.query(
+        `
+        INSERT INTO users (full_name, email, password, role)
+        VALUES ($1, $2, $3, 'student')
+        ON CONFLICT (email)
+        DO UPDATE SET full_name = EXCLUDED.full_name, password = EXCLUDED.password, role = 'student'
+        RETURNING id
+        `,
+        [name, email, samplePassword]
+      );
+      const sampleId = sampleResult.rows[0].id;
+      await db.query(
+        `
+        INSERT INTO user_profiles (user_id, department, exam_week)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (user_id)
+        DO UPDATE SET department = EXCLUDED.department, exam_week = EXCLUDED.exam_week
+        `,
+        [sampleId, department, index < 4]
+      );
+      await db.query("DELETE FROM stress_entries WHERE user_id = $1", [sampleId]);
+      await db.query(
+        `INSERT INTO stress_entries (user_id, level, triggers, created_at)
+         VALUES ($1, $2, $3, CURRENT_TIMESTAMP)`,
+        [sampleId, level, triggers]
+      );
+    }
+
     console.log(`Demo account ready: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
     console.log("Teacher account ready: teacher@ewell.test / ewellteacher");
     console.log("College account ready: college@ewell.test / ewellcollege");
