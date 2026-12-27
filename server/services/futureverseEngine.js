@@ -1,14 +1,17 @@
 const { spawn } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
-const pythonPath = path.join(
-  __dirname,
-  "..",
-  "futureverse",
-  ".venv",
-  "Scripts",
-  "python.exe"
-);
+const resolvePythonPath = () => {
+  const windowsPython = path.join(__dirname, "..", "futureverse", ".venv", "Scripts", "python.exe");
+  const unixPython = path.join(__dirname, "..", "futureverse", ".venv", "bin", "python");
+  if (process.platform === "win32" && fs.existsSync(windowsPython)) return windowsPython;
+  if (fs.existsSync(unixPython)) return unixPython;
+  if (fs.existsSync(windowsPython)) return windowsPython;
+  return process.platform === "win32" ? "python" : "python3";
+};
+
+const pythonPath = resolvePythonPath();
 const scriptPath = path.join(__dirname, "..", "futureverse", "engine.py");
 
 let child = null;
